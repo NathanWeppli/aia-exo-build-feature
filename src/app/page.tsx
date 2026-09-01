@@ -2,6 +2,10 @@
 import { useActionState } from 'react';
 import { parseReviews, type ParseResult } from './actions';
 import { AverageRating } from '@/components/average-rating';
+import { RatingAlert } from '@/components/rating-alert';
+import { TrendChart } from '@/components/trend-chart';
+import { RatingDistribution } from '@/components/rating-distribution';
+import { RecentNegativeReviews } from '@/components/recent-negative-reviews';
 
 export default function Home() {
   const [state, action, pending] = useActionState<ParseResult | null, FormData>(
@@ -10,7 +14,7 @@ export default function Home() {
   );
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-2xl flex-col gap-12 px-6 py-16 sm:py-24">
+    <main className="mx-auto flex min-h-screen max-w-5xl flex-col gap-12 px-6 py-16 sm:py-24">
       <header className="flex flex-col gap-4">
         <h1 className="text-heading-lg font-medium leading-heading-lg tracking-[-0.02em] text-ink-black">
           Analyse ton export Google&nbsp;Reviews
@@ -45,10 +49,20 @@ export default function Home() {
       </form>
 
       {state?.ok && (
-        <AverageRating
-          averageRating={state.averageRating}
-          totalReviews={state.totalReviews}
-        />
+        <div className="flex flex-col gap-6">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            <AverageRating
+              averageRating={state.averageRating}
+              totalReviews={state.totalReviews}
+            />
+            <RatingAlert alert={state.ratingAlert} />
+          </div>
+          <TrendChart data={state.monthlyTrend} />
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            <RatingDistribution distribution={state.ratingDistribution} />
+            <RecentNegativeReviews reviews={state.recentNegativeReviews} />
+          </div>
+        </div>
       )}
     </main>
   );
